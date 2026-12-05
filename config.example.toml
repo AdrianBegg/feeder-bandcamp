@@ -1,0 +1,67 @@
+# Bandcamp Feeder configuration. Copy to /data/config.toml (or set FEEDER_CONFIG).
+# Environment variables override secrets:
+#   BANDCAMP_IDENTITY_TOKEN, SUBSONIC_USERNAME, SUBSONIC_PASSWORD,
+#   FEEDER_DATABASE_PATH, FEEDER_FAKE_UPSTREAM
+#
+# In the container image the app must listen on port 8000. Publish a different
+# host port with `-p <host-port>:8000`; the installer does this for you.
+
+fake_upstream = false
+
+[server]
+host = "0.0.0.0"
+port = 8000
+base_url = "http://localhost:8000"
+
+[database]
+path = "/data/feeder.db"
+
+[bandcamp]
+# Value of the `identity` cookie from a logged-in Bandcamp session.
+identity_token = ""
+user_agent = "BandcampFeeder/0.1 (+https://github.com/AdrianBegg/bandcamp-feeder)"
+proxy_audio = false
+streaming_url_ttl_seconds = 3600
+
+[subsonic]
+username = "feeder"
+password = "change-me"
+
+[sync]
+scheduler_enabled = true
+run_on_startup = false
+fan_feed_interval = 3600
+library_interval = 86400
+preorder_interval = 21600
+songkick_interval = 86400
+songkick_jitter = 0.1
+
+[mixtape]
+batch_size = 25
+cooldown_days = 90
+recent_albums = 20
+min_shared_albums = 2
+fan_overlap_boost = 0.25
+catalog_candidate_limit = 200
+
+[rate_limit]
+bandcamp_rps = 2.0
+bandcamp_burst = 3
+songkick_rps = 2.0
+songkick_burst = 3
+backoff_base = 5.0
+backoff_factor = 2.0
+backoff_max = 300.0
+max_retries = 5
+
+[[target_locations]]
+tier = "local_city"
+city = "Berlin"
+
+[[target_locations]]
+tier = "national"
+country = "Germany"
+
+[tag_weights]
+ambient = 2.0
+dub = 1.5

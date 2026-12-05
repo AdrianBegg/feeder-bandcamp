@@ -1,0 +1,29 @@
+services:
+  bandcamp-feeder:
+    build: .
+    image: bandcamp-feeder:local
+    container_name: bandcamp-feeder
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # The installer writes config.toml and feeder.db here. The container
+      # always sees this directory as /data.
+      - ./data:/data
+    environment:
+      FEEDER_CONFIG: /data/config.toml
+      # Prefer these over baking secrets into config.toml:
+      # BANDCAMP_IDENTITY_TOKEN: ""
+      # SUBSONIC_PASSWORD: ""
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

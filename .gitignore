@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Installer output
+logs/
+
+# Local runtime data
+/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.log.*
+*.out
+*.pid
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Container
+*.tar

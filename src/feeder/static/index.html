@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bandcamp Feeder · Bandcamp discovery</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">◈</span>
+      <div>
+        <h1>Bandcamp Feeder</h1>
+        <p>Bandcamp discovery feeds &amp; OpenSubsonic mixtape</p>
+      </div>
+    </div>
+    <div class="status-pill" id="health">checking…</div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="feeds">Feeds</button>
+    <button class="tab" data-tab="config">Config</button>
+    <button class="tab" data-tab="blocklists">Blocklists</button>
+    <button class="tab" data-tab="sync">Sync</button>
+    <button class="tab" data-tab="logs">Logs</button>
+    <button class="tab" data-tab="control">Control</button>
+  </nav>
+
+  <main>
+    <section id="dashboard" class="panel active">
+      <div class="cards" id="stat-cards"></div>
+      <div class="grid two">
+        <article class="card">
+          <h2>Feed activity</h2>
+          <div id="feed-counts" class="kv"></div>
+        </article>
+        <article class="card">
+          <h2>Scheduler &amp; sync</h2>
+          <div id="scheduler" class="kv"></div>
+        </article>
+      </div>
+      <article class="card">
+        <h2>Recent events</h2>
+        <div id="recent-events" class="events"></div>
+      </article>
+    </section>
+
+    <section id="feeds" class="panel">
+      <div class="toolbar">
+        <label>Feed
+          <select id="feed-name">
+            <option>artist.updated</option>
+            <option>music.released</option>
+            <option>music.preorder_updated</option>
+            <option>performance.announced</option>
+            <option>mixtape.track_suggested</option>
+          </select>
+        </label>
+        <label>After seq <input id="after-seq" type="number" min="0" value="0"></label>
+        <label>Limit <input id="feed-limit" type="number" min="1" max="500" value="25"></label>
+        <button id="load-feed" class="primary">Load</button>
+      </div>
+      <div id="feed-events" class="events"></div>
+    </section>
+
+    <section id="config" class="panel">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Configuration</h2>
+            <p class="muted">Secrets are masked. Leaving a masked value unchanged keeps the stored secret.
+              Changes to <code>fake_upstream</code> or <code>database.path</code> need a restart.</p>
+          </div>
+          <button id="save-config" class="primary">Save config</button>
+        </div>
+        <textarea id="config-json" spellcheck="false" aria-label="Configuration JSON"></textarea>
+        <pre id="config-result" class="result"></pre>
+      </article>
+    </section>
+
+    <section id="blocklists" class="panel">
+      <div class="grid two">
+        <article class="card">
+          <h2>Artist blocklist</h2>
+          <p class="muted">Blocked artists are removed from seed artists and the mixtape immediately.</p>
+          <div class="toolbar">
+            <input id="artist-id" placeholder="bc_artist_123 or 123">
+            <button id="block-artist" class="danger">Block artist</button>
+          </div>
+          <div id="artist-blocklist" class="list"></div>
+        </article>
+        <article class="card">
+          <h2>Fan blocklist</h2>
+          <p class="muted">Blocked fans are excluded from collaborative filtering.</p>
+          <div class="toolbar">
+            <input id="fan-id" placeholder="fan id">
+            <button id="block-fan" class="danger">Block fan</button>
+          </div>
+          <div id="fan-blocklist" class="list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="sync" class="panel">
+      <article class="card">
+        <h2>Manual sync</h2>
+        <p class="muted">Jobs are safe to run repeatedly. The scheduled versions use the same code paths.</p>
+        <div class="toolbar wrap">
+          <button data-job="library" class="primary">Full library</button>
+          <button data-job="fan_feed" class="primary">Fan feed</button>
+          <button data-job="preorders" class="primary">Pre-orders</button>
+          <button data-job="songkick" class="primary">Songkick</button>
+          <button data-job="mixtape" class="primary">Mixtape</button>
+          <button data-job="all" class="primary">Everything</button>
+        </div>
+        <pre id="sync-result" class="result"></pre>
+      </article>
+    </section>
+
+    <section id="logs" class="panel">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Service logs</h2>
+            <p class="muted">Tailing <code id="log-path">…</code></p>
+          </div>
+          <div class="toolbar compact">
+            <label class="inline"><input id="log-auto" type="checkbox" checked> Auto-refresh</label>
+            <button id="log-refresh">Refresh</button>
+            <button id="log-clear">Clear view</button>
+          </div>
+        </div>
+        <pre id="log-view" class="log-view" aria-live="polite">No log lines loaded yet.</pre>
+        <pre id="log-result" class="result"></pre>
+      </article>
+    </section>
+
+    <section id="control" class="panel">
+      <div class="grid two">
+        <article class="card">
+          <h2>Scheduler</h2>
+          <p class="muted">Restart the background sync loops without restarting the HTTP service.</p>
+          <div class="toolbar">
+            <button id="restart-scheduler" class="primary">Restart scheduler</button>
+          </div>
+          <pre id="scheduler-result" class="result"></pre>
+        </article>
+        <article class="card">
+          <h2>Application</h2>
+          <p class="muted">Restart Bandcamp Feeder in place. The page reconnects automatically when it is back.</p>
+          <div class="toolbar">
+            <button id="restart-app" class="danger">Restart Bandcamp Feeder</button>
+          </div>
+          <pre id="restart-result" class="result"></pre>
+        </article>
+      </div>
+      <article class="card">
+        <h2>Runtime</h2>
+        <div id="control-status" class="kv"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <span>Bandcamp Feeder · self-hosted, single-user</span>
+    <span><a href="/docs">API docs</a> · <a href="/rest/ping.view?u=feeder&amp;p=change-me&amp;f=json">Subsonic ping</a></span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
